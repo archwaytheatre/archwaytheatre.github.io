@@ -28,7 +28,7 @@
                          (io/reader :encoding "UTF-8"))]
     (slurp reader)))
 
-(def root-url "https://www.ticketsource.co.uk")
+(def root-url "https://www.ticketsource.com")
 (def index-page "/archwaytheatre")
 
 (defn fetch-raw-html ^String [page-url]
@@ -128,7 +128,19 @@
 
                 "ahoft2904" ; already created under different name
                 "jackflies0306" ; already created under different name
+                "medeaeuripides2105"
+                "twwryw1806"
+                "idonot1507"
+                "twitwwgt0808"
+                "ycstr1908"
+                "killneighbour2309"
+                "accrington2810"
+                "christmascarol0212"
+                "vocation0909"
+                "tellingtales1211"
 
+                "whitesize2111"
+                "p0115rapunzel"
                 ])
        (set)))
 
@@ -187,19 +199,26 @@
         part-3s (sanitize part-3)
         words (str/split (str/join " " [part-1s part-2s part-3s]) #"\s+")
         local-date (LocalDate/parse start-date)
-        date-suffix (if (< 2026 (LocalDate/.getYear local-date)) ; fix date component order for 2027 onwards...
-                      (format "%02d%02d" (LocalDate/.getMonthValue local-date) (LocalDate/.getDayOfMonth local-date))
-                      (format "%02d%02d" (LocalDate/.getDayOfMonth local-date) (LocalDate/.getMonthValue local-date)))]
+        formatter (if (< 2026 (LocalDate/.getYear local-date)) ; fix date component order for 2027 onwards...
+                    #(format "p%02d%02d%s" (LocalDate/.getMonthValue local-date) (LocalDate/.getDayOfMonth local-date) %)
+                    #(format "%s%02d%02d" % (LocalDate/.getDayOfMonth local-date) (LocalDate/.getMonthValue local-date)))]
     ; if more than 5 words
     (cond
+      (= [part-1 part-2 part-3] [nil "Great Expectations" nil]) (formatter "greatexpectations")
+      (= [part-1 part-2 part-3] [nil "Romeo & Juliet" nil]) (formatter "romeoandjuliet")
+      (= [part-1 part-2 part-3] [nil "Dear Evan Hansen" nil]) (formatter "dearevanhanson")
+      (= [part-1 part-2 part-3] ["The Rise and Fall of" "Little Voice" nil]) (formatter "littlevoice")
+
       (< 5 (count words))
-      (str (str/lower-case (str/join (map (comp first wordify-numbers) words))) date-suffix)
+      (do
+        ;(println ">>>>>>>>>>" (pr-str [part-1 part-2 part-3]))
+        (formatter (str/lower-case (str/join (map (comp first wordify-numbers) words)))))
 
       (= "Dingbats Improv Jam" part-2)
-      (str "improvjam" date-suffix)
+      (formatter "improvjam")
 
       (= "Comedy Cottage" part-2)
-      (str "comedycottage" date-suffix)
+      (formatter "comedycottage")
 
       :else
       (let [word-data (map-indexed (fn [idx [priority word]]
@@ -224,13 +243,21 @@
                                (str/join)
                                (str/lower-case)))
             best (first (sort-by (fn [candidate] (abs (- 12 (count candidate)))) short-names))]
-        (println word-data)
-        (str best date-suffix)))))
+        ;(println word-data)
+        ;(println ">>>>>>>>>>" (pr-str [part-1 part-2 part-3]))
+        (formatter best)))))
+
+(defn un-short-code [short-code]
+  (-> short-code
+      (str/replace #"[0-9]{4}$" "")
+      (str/replace #"^p[0-9]{4}" "")))
 
 (defonce !templates (volatile! []))
 
 (defn reset-templates! []
   (vreset! !templates []))
+
+(def about-pre-amble "Ticket release dates (main house full productions): The date shown is the advance sale date for Gold members, Silver members 24hrs later and then general release date is 48 hrs after the date shown on Box Office.")
 
 (defn create-template-event! [{:keys [event-name location start-date end-date image-url link]} known-event-code?]
   (let [name-parts (make-name event-name)
@@ -245,10 +272,11 @@
                                    (str/replace #"^\s+" ""))
                            "")
             image-div (select-first d "img[class=\"eventBannerMedium\"]")
-            image-src (Element/.attr image-div "src")
+            image-src (some-> image-div (Element/.attr "src"))
             [part-1 part-2 part-3 :as name-parts] (make-name title-text)
             short-code (make-short-code name-parts start-date)
-            template {:code       short-code
+            template {:kind       "NEW EVENT"
+                      :code       short-code
                       :image      image-src
                       :about-data {:name-parts {:part-1 part-1
                                                 :part-2 part-2
@@ -270,9 +298,37 @@
           (println ">>>" (pr-str title-text)))
 
         (when (not (known-event-code? short-code))
-          (vswap! !templates conj template))
+          (vswap! !templates conj template))))
 
-        ))))
+    (when (known-event-code? short-code)
+      (let [start-year (LocalDate/.getYear (LocalDate/parse start-date))
+            play (plays/load-production-data start-year short-code)
+            existing-ticketurl (:ticketurl play)
+            existing-about-text (:about-text play)]
+        (when-not existing-ticketurl
+          (println ">>> missing link!!!")
+          (let [template {:kind       "NEW LINK"
+                          :code       short-code
+                          :start      start-date
+                          :about-data {:ticketurl (str root-url link)}}]
+            (vswap! !templates conj template)))
+
+        (when-not existing-about-text
+          (println ">>> missing text!!!")
+          (let [d (fetch-doc link)
+                about-div (select-first d "div[class=\"eventText\"]")
+                about-text (or (some-> about-div
+                                       (.wholeText)
+                                       (str/replace #"^\s+" ""))
+                               "")
+                template {:kind       "NEW ABOUT TEXT"
+                          :code       short-code
+                          :start      start-date
+                          :about-data {:about-text (-> about-text
+                                                       (str/replace about-pre-amble "")
+                                                       (str/replace " " "")
+                                                       (str/trim))}}]
+            (vswap! !templates conj template)))))))
 
 (defn offer-templates []
   (doseq [[idx template] (map-indexed vector @!templates)]
@@ -280,11 +336,29 @@
     (pp/pprint template)))
 
 (defn use-template! [template-number]
-  (let [{:keys [code image about-data]} (nth @!templates (dec template-number))
-        prod (plays/create-production code about-data)
-        {:keys [production-code production-year]} (meta prod)]
-    (copy-images/upload-poster production-code production-year image)
-    (sh/sh "git" "add" (str (plays/prod-dir prod)))))
+  (let [{:keys [kind code image start about-data]} (nth @!templates (dec template-number))]
+    (case kind
+      "NEW EVENT"
+      (let [prod (plays/create-production (un-short-code code) about-data)
+            {:keys [production-code production-year]} (meta prod)]
+        (copy-images/upload-poster production-code production-year
+                                   (or image
+                                       (io/file "docs/archway_header.png")))
+        (sh/sh "git" "add" (str (plays/prod-dir prod))))
+
+      "NEW LINK"
+      (let [start-year (LocalDate/.getYear (LocalDate/parse start))
+            prod (plays/load-production-data start-year code)
+            prod' (assoc prod :ticketurl (:ticketurl about-data))]
+        (plays/save-production-data prod')
+        (sh/sh "git" "add" (str (plays/prod-dir prod'))))
+
+      "NEW ABOUT TEXT"
+      (let [start-year (LocalDate/.getYear (LocalDate/parse start))
+            prod (plays/load-production-data start-year code)
+            prod' (assoc prod :about-text (:about-text about-data))]
+        (plays/save-production-data prod')
+        (sh/sh "git" "add" (str (plays/prod-dir prod')))))))
 
 (defn check-for-new-events []
   (let [index-doc (fetch-doc index-page)
