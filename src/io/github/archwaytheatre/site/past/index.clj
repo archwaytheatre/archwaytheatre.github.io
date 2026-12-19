@@ -9,7 +9,7 @@
            [java.time.format DateTimeParseException]))
 
 
-(defn production-page [year month location name page-name prev-page-name next-page-name blurb about-text photos]
+(defn production-page [year month location name name-parts page-name prev-page-name next-page-name blurb about-text photos]
   (core/page-2 (str "past/" page-name) name
     ;[:script {:src "../js/carousel.data.js"}]
     ;[:script {:src "../js/carousel.js"}]
@@ -41,7 +41,9 @@
 
        (when month [:div.content__item [:div.past__month (str "☙ " (str/capitalize month) " ❧")]])
 
-       [:div.content__item [:div.past__production name]]
+       (let [{:keys [part-1 part-2 part-3]} name-parts]
+         [:div.content__item [:div.past__production
+                              [:h3 part-1] part-2 [:h3 part-3]]])
 
        [:div.content__item
         [:div.text-align-center [:p [:pre.about blurb]]]
