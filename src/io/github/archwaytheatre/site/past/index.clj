@@ -105,22 +105,25 @@
                                (daisy-chain #(assoc %2 :prev (:page-name %3)
                                                        :next (:page-name %1)))
                                (group-by :year))]
-    (for [[year productions] (sort-by key > year->productions)]
-      ;[:div.content__item]
-      [:div.past__year-index
-       [:div.past__year-background year]
-       (for [{:keys [name prev page-name next location month young-adults-youth
-                     company director author photos about-text]} (sort-by #(.getValue (:month %)) > productions)]
-         (let [blurb-bits [(str (indefinite-articlize (or young-adults-youth company "Archway Theatre")) " production.")
-                           (when author (str "Written by " author "."))
-                           (when director (str "Directed by " director "."))]
-               blurb (str/join " " (filter some? blurb-bits))
-               has-photos? (seq photos)]
-           (production-page year month location name page-name prev next blurb about-text photos)
-           [:div
-            (if has-photos?
-              [:a.normal {:href (str page-name ".html")} name]
-              [:i [:a.normal {:href (str page-name ".html")} name]])]))])))
+    (doall
+      (for [[year productions] (sort-by key > year->productions)]
+        ;[:div.content__item]
+        [:div.past__year-index
+         [:div.past__year-background year]
+         (doall
+           (for [{:keys [name name-parts prev page-name next location month young-adults-youth
+                         company director author photos about-text]} (sort-by #(.getValue (:month %)) > productions)]
+             (let [blurb-bits [(str (indefinite-articlize (or young-adults-youth company "Archway Theatre")) " production.")
+                               (when author (str "Written by " author "."))
+                               (when director (str "Directed by " director "."))]
+                   blurb (str/join " " (filter some? blurb-bits))
+                   has-photos? (seq photos)]
+               (photo-counter has-photos?)
+               (production-page year month location name name-parts page-name prev next blurb about-text photos)
+               [:div
+                (if has-photos?
+                  [:a.normal {:href (str page-name ".html")} name]
+                  [:i [:a.normal {:href (str page-name ".html")} name]])])))]))))
 
 (core/page-2 "past/index" "The Archway Theatre - Past Productions"
   ;[:script {:src "./js/carousel.data.js"}]
@@ -131,8 +134,21 @@
    [:div.content__item
     [:h1 "Past Productions"]]
 
-   (into [:div.content__item]
-         (index-all-years))]
+   (let [!counter (atom {true 0 false 0})
+         photo-counter (fn [has-photos?]
+                         ;(println "photo-counter....")
+                         (swap! !counter update (boolean has-photos?) inc))
+         content (into [:div.content__item]
+                       (index-all-years photo-counter))
+         {true-count true false-count false} @!counter]
+
+     ;(println (* 100.0 (/ true-count (+ true-count false-count))))
+     (println (str "Past production photos: " true-count " / " (+ true-count false-count) " (" (int (* 100.0 (/ true-count (+ true-count false-count)))) "%)"))
+     (println (str "Photos to add: " false-count))
+
+     content)]
+
+
 
   ;[:div#carousel1.carousel]
   ;[:script {:type "text/javascript"} "startCarousel('carousel1',recentImages);"]
