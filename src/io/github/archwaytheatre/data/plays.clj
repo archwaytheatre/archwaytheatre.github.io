@@ -129,7 +129,10 @@
      (with-meta m
                 {:production-year (str (.getYear (LocalDate/parse (:start m))))
                  :production-name short-name
-                 :production-code (data/codify short-name)})))
+                 :production-code (data/codify short-name (:start m))})))
+  ([year full-name short-name author director location start]
+   (let [end (str (LocalDate/.plusDays (LocalDate/parse start) 11))]
+     (create-production year full-name short-name author director location start end)))
   ([year full-name short-name author director location start end]
    (create-production year full-name short-name author director location start end "Archway Theatre"))
   ([year full-name short-name author director location start end company]
@@ -145,7 +148,7 @@
                              :company  company})
                 {:production-year (str year)
                  :production-name short-name
-                 :production-code (data/codify short-name)}))))
+                 :production-code (data/codify short-name start)}))))
 
 (defn- parse-dates [{:keys [datetime duration] :as event}]
   (let [start (LocalDateTime/parse datetime)
