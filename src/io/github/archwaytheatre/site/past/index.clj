@@ -90,7 +90,7 @@
     (str "An " x)
     (str "A " x)))
 
-(defn index-all-years []
+(defn index-all-years [photo-counter]
   (let [year->productions (->> (for [year (map #(.getValue ^Year %) (reverse plays/year-seq))
                                      {:keys [name] :as production} (->> (plays/get-productions-for year)
                                                                         (sort-by (comp plays/complete-date :start))
