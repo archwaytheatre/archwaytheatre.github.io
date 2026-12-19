@@ -375,6 +375,9 @@
   ;(def xs (ingest-from x))
   ;(def f (first xs))
 
+  ; TODO: STOP!!! STOP!!! STOP!!! STOP!!! STOP!!! STOP!!! STOP!!! STOP!!! STOP!!! STOP!!! STOP!!! STOP!!! STOP!!!
+  ; todo: past production exclusion by default?
+  ; TODO: STOP!!! STOP!!! STOP!!! STOP!!! STOP!!! STOP!!! STOP!!! STOP!!! STOP!!! STOP!!! STOP!!! STOP!!! STOP!!!
   (check-for-new-events)
   (use-template! 1)
   (use-template! 2)

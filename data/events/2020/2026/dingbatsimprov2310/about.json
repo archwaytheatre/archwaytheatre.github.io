@@ -2,7 +2,7 @@
   "director" : null,
   "name" : [ null, "Dingbats Improv Show", "October" ],
   "start" : "2026-10-23",
-  "exclusions" : [ ],
+  "exclusions" : ["pastproductions" ],
   "author" : null,
   "timing" : null,
   "ticketurl" : "https://www.ticketsource.com/archwaytheatre/dingbats-improv-show-october/e-ljoqvo",
