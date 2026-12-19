@@ -1,10 +1,15 @@
 {
-  "name" : [ null, "Dear Evan Hansen", null ],
-  "location" : "Main House",
-  "start" : "2027-07-20",
-  "end" : "2027-07-31",
   "author" : "book by Steven Levenson, music & lyrics by Benj Pasek & Justin Paul",
-  "director" : "Ali Hannant and Maddie Jowett",
   "company" : "Archway Theatre",
-  "timing" : null
+  "director" : "Ali Hannant and Maddie Jowett",
+  "end" : "2027-07-31",
+  "exclusions" : [ ],
+  "location" : "Main House",
+  "name" : [ null, "Dear Evan Hansen", null ],
+  "start" : "2027-07-20",
+  "ticketurl" : "https://www.ticketsource.com/archwaytheatre/dear-evan-hansen/e-olzzpg",
+  "timing" : {
+    "duration" : null,
+    "interval" : null
+  }
 }

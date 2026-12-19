@@ -3,14 +3,14 @@
   "director" : "James Murtagh",
   "name" : [ null, "Guards! Guards!", null ],
   "start" : "2027-02-23",
-  "end" : "2027-03-06",
   "exclusions" : [ ],
   "author" : null,
   "timing" : {
     "duration" : null,
     "interval" : null
   },
-  "ticketurl" : null,
+  "ticketurl" : "https://www.ticketsource.com/archwaytheatre/guards-guards/e-evxlvv",
+  "end" : "2027-03-06",
   "location" : "Main House",
   "company" : "Archway Theatre"
 }

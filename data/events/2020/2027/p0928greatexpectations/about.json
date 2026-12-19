@@ -1,10 +1,15 @@
 {
-  "name" : [ null, "Great Expectations", null ],
-  "location" : "Main House",
-  "start" : "2027-09-28",
-  "end" : "2027-10-09",
   "author" : "by Charles Dickens, adapted by Kevin Hawkes",
-  "director" : "Kevin Hawkes",
   "company" : "Archway Theatre",
-  "timing" : null
+  "director" : "Kevin Hawkes",
+  "end" : "2027-10-09",
+  "exclusions" : [ ],
+  "location" : "Main House",
+  "name" : [ null, "Great Expectations", null ],
+  "start" : "2027-09-28",
+  "ticketurl" : "https://www.ticketsource.com/archwaytheatre/great-expectations/e-ljrrvr",
+  "timing" : {
+    "duration" : null,
+    "interval" : null
+  }
 }

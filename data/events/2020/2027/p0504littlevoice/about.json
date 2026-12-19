@@ -1,10 +1,15 @@
 {
-  "name" : [ "The Rise and Fall of", "Little Voice", null ],
-  "location" : "Main House",
-  "start" : "2027-05-04",
-  "end" : "2027-05-15",
-  "author" : "by Jim Cartwright",
   "director" : "Rebecca Warnett",
-  "company" : "Archway Theatre",
-  "timing" : null
+  "name" : [ "The Rise and Fall of", "Little Voice", null ],
+  "start" : "2027-05-04",
+  "exclusions" : [ ],
+  "author" : "by Jim Cartwright",
+  "timing" : {
+    "duration" : null,
+    "interval" : null
+  },
+  "ticketurl" : "https://www.ticketsource.com/archwaytheatre/the-rise-and-fall-of-little-voice/e-yroopa",
+  "end" : "2027-05-15",
+  "location" : "Main House",
+  "company" : "Archway Theatre"
 }
